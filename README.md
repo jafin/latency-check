@@ -8,19 +8,17 @@ You need:
 
 - 64-bit Windows.
 - The **ASP.NET Core Runtime 11** for Windows x64, from the [.NET 11 download page](https://dotnet.microsoft.com/download/dotnet/11.0). The .NET 11 SDK includes it. The .NET Runtime and .NET Desktop Runtime do not.
-- A GitHub account.
 
-1. Sign in to GitHub. GitHub requires this to download workflow files.
-2. Open the [Package workflow](https://github.com/jafin/latency-check/actions/workflows/package.yml) and select the latest run with a green check mark.
-3. Under **Artifacts**, select **latency-win-x64** to download the zip file.
-4. Extract the whole zip file to a folder.
-5. Run `Latency.exe` from that folder. A console window opens and stays open while the app runs.
-6. Open <http://localhost:5199> in your browser.
-7. Enter your targets, then select **Start**.
+1. Open the [latest release](https://github.com/jafin/latency-check/releases/latest).
+2. Under **Assets**, select `latency-win-x64.zip` to download it.
+3. Extract the whole zip file to a folder.
+4. Run `Latency.exe` from that folder. A console window opens and stays open while the app runs.
+5. Open <http://localhost:5199> in your browser.
+6. Enter your targets, then select **Start**.
 
 To stop the app, close the console window.
 
-The app is not code-signed, so Windows can show a SmartScreen warning the first time you run it. If a message says that you must install or update .NET, install the ASP.NET Core Runtime 11. If the run has no artifact, it has expired, and a maintainer must create a new one.
+The app is not code-signed, so Windows can show a SmartScreen warning the first time you run it. If a message says that you must install or update .NET, install the ASP.NET Core Runtime 11.
 
 ## Run from source
 
@@ -47,9 +45,9 @@ Then open the URL that Vite prints. Vite forwards `/api` to port 5199.
 
 To run the tests and the type check, use `pnpm -C src/web test` and `pnpm -C src/web typecheck`.
 
-## Create a new download
+## Create a release
 
-Maintainers can build a new zip file. Open **Actions** > [**Package**](https://github.com/jafin/latency-check/actions/workflows/package.yml), then select **Run workflow**.
+Maintainers can publish a new version. Open **Actions** > [**Release**](https://github.com/jafin/latency-check/actions/workflows/release.yml), select **Run workflow**, and enter a version number such as `1.0.0`. The workflow builds and tests the app, then creates a GitHub release with the tag `v1.0.0` and the zip file.
 
 ## How the app measures
 
