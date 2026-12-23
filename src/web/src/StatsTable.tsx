@@ -1,9 +1,9 @@
-import { formatLoss, formatMs } from './format';
+import { formatLoss, formatMs, formatRate } from './format';
 import type { Entry } from './hosts';
 import type { Stats } from './stats';
 import { Swatch } from './Swatch';
 
-const columns = ['Current', 'Median', 'Mean', 'Min', 'Max', 'P95', 'Jitter', 'Loss'];
+const columns = ['Current', 'Median', 'Mean', 'Min', 'Max', 'P95', 'Jitter', 'Loss', 'Spikes/min'];
 
 export function StatsTable({ entries, stats }: { entries: Entry[]; stats: Stats[] }) {
   return (
@@ -37,6 +37,7 @@ export function StatsTable({ entries, stats }: { entries: Entry[]; stats: Stats[
                   formatMs(s.p95),
                   formatMs(s.jitter),
                   formatLoss(s.lossPct),
+                  formatRate(s.spikesPerMin),
                 ].map((value, column) => (
                   <td key={column} className="py-2 pl-4">{value}</td>
                 ))}

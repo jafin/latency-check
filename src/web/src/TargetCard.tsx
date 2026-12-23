@@ -1,6 +1,6 @@
 import { Area, AreaChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
-import { formatLoss, formatMs, formatNumber, seriesColor } from './format';
-import type { Entry } from './hosts';
+import { formatLoss, formatMs, formatNumber, formatRate, seriesColor } from './format';
+import { type Entry, isUrl } from './hosts';
 import type { Target } from './run';
 import type { Sample, Stats } from './stats';
 import { Swatch } from './Swatch';
@@ -23,6 +23,7 @@ export function TargetCard({ index, entry, target, samples, stats }: Props) {
     ['P95', formatMs(stats.p95)],
     ['Jitter', formatMs(stats.jitter)],
     ['Loss', formatLoss(stats.lossPct)],
+    ['Spikes/min', formatRate(stats.spikesPerMin)],
   ];
   return (
     <article className="panel min-w-0 p-4">
@@ -57,7 +58,9 @@ export function TargetCard({ index, entry, target, samples, stats }: Props) {
           {stats.lossPct === 100 && stats.sent >= 5 && (
             <p className="mt-3 text-sm">
               <span aria-hidden className="text-warning">▲ </span>
-              No replies. Many game servers block ICMP ping. Try another host in the same region.
+              {isUrl(target.host)
+                ? 'No replies. Check the address and its certificate, and that a firewall is not blocking the connection.'
+                : 'No replies. Many game servers block ICMP ping. Try another host in the same region.'}
             </p>
           )}
           <dl className="mt-3 grid grid-cols-4 gap-x-2 gap-y-3 text-sm">

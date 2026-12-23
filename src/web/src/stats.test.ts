@@ -27,12 +27,28 @@ describe('summarize', () => {
 
   it('has no latency figures when every ping is lost', () => {
     expect(summarize([null, null])).toEqual({
-      sent: 2, current: null, median: null, mean: null, min: null, max: null, p95: null, jitter: null, lossPct: 100,
+      sent: 2, current: null, median: null, mean: null, min: null, max: null, p95: null, jitter: null, spikesPerMin: null, lossPct: 100,
     });
   });
 
   it('has no figures at all without samples', () => {
     expect(summarize([])).toMatchObject({ sent: 0, median: null, p95: null, lossPct: null });
+  });
+
+  it('counts a spike only when it is more than 10 ms and more than 50% above the median', () => {
+    const spikes = (usual: number, high: number) => summarize([...Array(20).fill(usual), high, usual]).spikesPerMin;
+    expect([spikes(1, 11), spikes(1, 12)]).toEqual([0, 1]);
+    expect([spikes(100, 150), spikes(100, 151)]).toEqual([0, 1]);
+  });
+
+  it('counts consecutive high samples as one spike', () => {
+    expect(summarize([5, 5, 5, 80, 90, 70, 5, 5, 5, 60, 5]).spikesPerMin).toBe(2);
+    expect(summarize([5, 5, 5, 80, null, 70, 5, 5, 5]).spikesPerMin).toBe(1);
+  });
+
+  it('averages spikes over the minutes of a longer run', () => {
+    const minute = [...Array(59).fill(5), 80];
+    expect(summarize([...minute, ...minute, ...Array(120).fill(5)]).spikesPerMin).toBe(0.5);
   });
 
   it('counts a 0 ms reply as a success', () => {

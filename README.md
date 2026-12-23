@@ -2,7 +2,7 @@
 
 # Latency
 
-Ping up to 8 hosts at once for 5 minutes, or a duration you choose, and watch the latency of each one, live.
+Ping up to 8 hosts or time requests to web servers at once for 5 minutes, or a duration you choose, and watch the latency of each one, live.
 
 ![The app during a run, with targets in the sidebar, a latency chart, a card for each target, and a statistics table](docs/screenshot.jpg)
 
@@ -66,22 +66,27 @@ Maintainers can publish a new version. Open **Actions** > [**Release**](https://
 
 In the **Overlay** view, select **Performance ranges** to shade these ranges behind the lines:
 
-| Latency | Meaning |
+| Latency | Range |
 |---|---|
-| 10–50 ms | Solid gameplay |
-| 50–100 ms | Playable but rough |
-| 100–150 ms | Noticeable delay and rubberbanding |
-| Over 150 ms | Give up, boomer |
+| Under 70 ms | Excellent |
+| 70–99 ms | Good |
+| 100–149 ms | Playable |
+| 150–199 ms | Rough |
+| 200 ms and over | Bad |
 
 To change the ranges, edit `src/web/src/ranges.ts`.
 
 ## How the app measures
 
-- The server sends one ICMP echo (ping) to every host each second. A slow host does not delay the others.
+- The address sets the method. A host name or IP address, such as `192.168.0.6`, gets an ICMP echo (ping). A web address, such as `https://example.com/health`, gets an HTTP `HEAD` request.
+- The server measures every target once each second. A slow target does not delay the others.
+- For a web address, the app opens the connection before the first sample and then reuses it. Each sample is one network round trip plus the time the server takes to respond. If the server closes the connection, the next sample also includes the time to connect again.
+- Any HTTP status counts as a reply, including errors. The app does not follow redirects. An invalid certificate counts as lost.
 - The server resolves each DNS name once, at the start of the run, and prefers IPv4.
-- A reply that does not arrive in 1 second counts as lost. So does a ping error.
-- Each latency is the whole number of milliseconds that the operating system reports. A fast local device can show 0 ms.
-- **P95** is the nearest-rank 95th percentile. **Jitter** is the mean absolute difference between consecutive replies. **Loss** is the share of pings with no reply.
+- A reply that does not arrive in 1 second counts as lost. So does an error.
+- Latency is in whole milliseconds. The operating system reports ping times. The app times web requests itself, so they include a little of its own overhead.
+- **P95** is the nearest-rank 95th percentile. **Jitter** is the mean absolute difference between consecutive replies. **Loss** is the share of samples with no reply.
+- **Spikes/min** counts jumps well above the usual latency of that target. A spike is more than 10 ms and more than 50% above the median. Consecutive high samples count as one spike. During the first minute, the value is the number of spikes so far.
 
 ## Limits
 
