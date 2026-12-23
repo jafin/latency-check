@@ -2,6 +2,8 @@
 
 Ping up to 8 hosts at once for 5 minutes, or a duration you choose, and watch the latency of each one, live.
 
+![The app during a run, with targets in the sidebar, a latency chart, a card for each target, and a statistics table](docs/screenshot.jpg)
+
 ## Download and run
 
 You need:
