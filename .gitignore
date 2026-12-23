@@ -1,0 +1,6 @@
+bin/
+obj/
+wwwroot/
+web/node_modules/
+*.user
+.vs/
