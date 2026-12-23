@@ -2,7 +2,23 @@
 
 Ping up to 8 hosts at once for 5 minutes, or a duration you choose, and watch the latency of each one, live.
 
-## Run the app
+## Download and run
+
+You need 64-bit Windows and a GitHub account. You do not need to install .NET or Node.js.
+
+1. Sign in to GitHub. GitHub requires this to download workflow files.
+2. Open the [Package workflow](https://github.com/jafin/latency-check/actions/workflows/package.yml) and select the latest run with a green check mark.
+3. Under **Artifacts**, select **latency-win-x64** to download the zip file.
+4. Extract the whole zip file to a folder.
+5. Run `Latency.exe` from that folder. A console window opens and stays open while the app runs.
+6. Open <http://localhost:5199> in your browser.
+7. Enter your targets, then select **Start**.
+
+To stop the app, close the console window.
+
+The app is not code-signed, so Windows can show a SmartScreen warning the first time you run it. If the run has no artifact, it has expired, and a maintainer must create a new one.
+
+## Run from source
 
 You need the .NET 11 SDK, Node.js, and pnpm.
 
@@ -27,9 +43,9 @@ Then open the URL that Vite prints. Vite forwards `/api` to port 5199.
 
 To run the tests and the type check, use `pnpm -C src/web test` and `pnpm -C src/web typecheck`.
 
-## Download a Windows build
+## Create a new download
 
-The **Package** workflow in GitHub Actions creates a zip file for 64-bit Windows that needs no .NET or Node.js. Open **Actions** > **Package** > **Run workflow**. When the run finishes, download `latency-win-x64` from its page, extract it, and run `Latency.exe`. Then open <http://localhost:5199>.
+Maintainers can build a new zip file. Open **Actions** > [**Package**](https://github.com/jafin/latency-check/actions/workflows/package.yml), then select **Run workflow**.
 
 ## How the app measures
 
@@ -45,3 +61,7 @@ The **Package** workflow in GitHub Actions creates a zip file for 64-bit Windows
 - ICMP latency is not the same as in-game latency. Games use their own UDP or TCP traffic, and networks can treat ping differently.
 - The app listens on `localhost` only, because it pings any host that you enter. Do not expose it to a network.
 - One browser request is one run. If you reload or close the page, the run stops and its data is gone. The host list and duration stay in the browser.
+
+## License
+
+This project uses the [MIT License](LICENSE).
