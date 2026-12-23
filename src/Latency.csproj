@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
     <!-- The web build creates wwwroot after MSBuild evaluates items, so it is copied as plain content. -->
     <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
     <DefaultItemExcludes>$(DefaultItemExcludes);web/**;wwwroot/**</DefaultItemExcludes>
@@ -12,6 +13,13 @@
 
   <ItemGroup>
     <WebSource Include="web/**" Exclude="web/node_modules/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MinVer" Version="8.0.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
   </ItemGroup>
 
   <Target Name="BuildWeb" Condition="'$(DesignTimeBuild)' != 'true'" Inputs="@(WebSource)" Outputs="wwwroot/index.html">

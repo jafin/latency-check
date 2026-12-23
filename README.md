@@ -51,6 +51,8 @@ To run the tests and the type check, use `pnpm -C src/web test` and `pnpm -C src
 
 Maintainers can publish a new version. Open **Actions** > [**Release**](https://github.com/jafin/latency-check/actions/workflows/release.yml), select **Run workflow**, and enter a version number such as `1.0.0`. The workflow builds and tests the app, then creates a GitHub release with the tag `v1.0.0` and the zip file.
 
+[MinVer](https://github.com/adamralph/minver) sets the app version from the latest `v` tag. A build after that tag gets a prerelease version, such as `1.0.1-alpha.0.3`.
+
 ## How the app measures
 
 - The server sends one ICMP echo (ping) to every host each second. A slow host does not delay the others.
