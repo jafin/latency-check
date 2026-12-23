@@ -45,7 +45,14 @@ pnpm -C src/web dev
 
 Then open the URL that Vite prints. Vite forwards `/api` to port 5199.
 
-To run the tests and the type check, use `pnpm -C src/web test` and `pnpm -C src/web typecheck`.
+## Run the tests
+
+```sh
+dotnet test -c Release
+pnpm -C src/web test
+```
+
+The server tests use [TUnit](https://tunit.dev). To check the web app types, use `pnpm -C src/web typecheck`.
 
 ## Create a release
 
