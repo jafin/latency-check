@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Area, AreaChart, CartesianGrid, type DotItemDotProps, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatClock, formatMs, seriesColor } from './format';
-import { axisTicks, axisTop, loadShowRanges, saveShowRanges, visibleRanges } from './ranges';
+import { axisTicks, axisTop, visibleRanges } from './ranges';
 import type { RunData } from './run';
 import { Swatch } from './Swatch';
+import { useStoredFlag } from './useStoredFlag';
 
 type Mode = 'overlay' | 'stacked';
 
@@ -14,8 +15,7 @@ export function LatencyChart({ data }: { data: RunData }) {
   const [mode, setMode] = useState<Mode>('overlay');
   const { entries, targets, rows, durationSeconds } = data;
   const stacked = mode === 'stacked';
-  const [showRanges, setShowRanges] = useState(loadShowRanges);
-  useEffect(() => saveShowRanges(showRanges), [showRanges]);
+  const [showRanges, setShowRanges] = useStoredFlag('latency.showRanges');
   const highest = rows.flat().reduce<number>((max, rtt) => Math.max(max, rtt ?? 0), 0);
   // Ranges describe one target, so they mean nothing against the stacked sum.
   const top = showRanges && !stacked ? axisTop(highest) : null;

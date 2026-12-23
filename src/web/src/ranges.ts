@@ -26,6 +26,7 @@ export const visibleRanges = (top: number, ranges = defaultRanges) => ranges.fil
 export const axisTicks = (top: number, ranges = defaultRanges) =>
   ranges.slice(1).some((r) => r.to === top) ? [...visibleRanges(top, ranges).map((r) => r.from), top] : undefined;
 
-const storageKey = 'latency.showRanges';
-export const loadShowRanges = () => localStorage.getItem(storageKey) !== 'false';
-export const saveShowRanges = (show: boolean) => localStorage.setItem(storageKey, String(show));
+export const rangeOf = (latency: number, ranges = defaultRanges) => ranges.find((r) => latency < r.to)!;
+
+export const limitText = ({ from, to }: Range) =>
+  from === 0 ? `<${to} ms` : Number.isFinite(to) ? `${from}–${to - 1} ms` : `${from}+ ms`;

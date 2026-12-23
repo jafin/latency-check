@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { formatClock } from './format';
 import { loadDuration, loadEntries, parseDuration, saveDuration, saveEntries } from './hosts';
 import { LatencyChart } from './LatencyChart';
+import { Quality } from './Quality';
 import { type RunState, useRun } from './run';
 import { Setup } from './Setup';
 import { StatsTable } from './StatsTable';
@@ -92,6 +93,7 @@ export function App() {
                 />
               ))}
             </div>
+            <Quality entries={data.entries} targets={data.targets} stats={stats} />
             <StatsTable entries={data.entries} stats={stats} />
           </>
         ) : (

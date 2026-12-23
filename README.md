@@ -76,6 +76,17 @@ In the **Overlay** view, select **Performance ranges** to shade these ranges beh
 
 To change the ranges, edit `src/web/src/ranges.ts`.
 
+## World map
+
+The map shows each target that has a public IP address, in the colour of its median latency range. It also shows your own approximate place.
+
+- The places come from [ipwho.is](https://ipwho.is), a free service that needs no key. The app sends it the public IP addresses of your targets. Like any website, the service also sees your own IP address. The app never sends local addresses.
+- The app keeps each answer for 7 days in `%LOCALAPPDATA%\latency-check\locations.json`, so it stays far below the limit of 1000 lookups a day. If you move or connect to a VPN, delete that file and restart the app to update your place.
+- To send nothing, clear **Show map**.
+- Places are approximate. Large services answer from many places with one address, so their place on the map can be wrong. For example, `8.8.8.8` appears in the United States, but a server near you answers.
+
+The land outline is from [Natural Earth](https://www.naturalearthdata.com).
+
 ## How the app measures
 
 - The address sets the method. A host name or IP address, such as `192.168.0.6`, gets an ICMP echo (ping). A web address, such as `https://example.com/health`, gets an HTTP `HEAD` request.
