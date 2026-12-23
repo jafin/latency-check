@@ -54,7 +54,7 @@ export function Setup({ entries, locked, duration, onChange, onDurationChange, o
     >
       <h2 className="font-semibold">Targets</h2>
       <p className="mt-1 text-sm text-ink-2">
-        Enter adds a row. Press Enter again on the empty row to start.
+        Enter a host or IP address to ping it, or an https:// address to time a web request.
       </p>
       <ul className="mt-4 space-y-2">
         {entries.map((entry, i) => {
@@ -77,7 +77,7 @@ export function Setup({ entries, locked, duration, onChange, onDurationChange, o
                   aria-label={`Address for target ${i + 1}`}
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? `error-${i}` : undefined}
-                  placeholder="Game server host or IP"
+                  placeholder="Host, IP or https://"
                   autoFocus={i === focusIndex}
                   spellCheck={false}
                   autoCapitalize="off"

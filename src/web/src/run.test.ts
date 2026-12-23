@@ -64,9 +64,19 @@ describe('the duration', () => {
 });
 
 describe('the host list', () => {
-  it('rejects duplicates without regard to case, URLs, and a label without an address', () => {
-    const errors = entryErrors(['a.example', 'A.Example', 'http://x', ''].map((host) => ({ label: 'x', host })));
-    expect(errors.map((e) => e !== null)).toEqual([false, true, true, true]);
+  it('accepts web addresses, with a port and path', () => {
+    const hosts = ['example.com', 'https://example.com', 'HTTP://192.168.0.6:8080/health?x=1'];
+    expect(entryErrors(hosts.map((host) => ({ label: '', host })))).toEqual([null, null, null]);
+  });
+
+  it('rejects incomplete web addresses and other schemes', () => {
+    const hosts = ['https://', 'https://bad host', 'ftp://x', 'example.com/path'];
+    expect(entryErrors(hosts.map((host) => ({ label: '', host }))).every((e) => e !== null)).toBe(true);
+  });
+
+  it('rejects duplicates without regard to case, and a label without an address', () => {
+    const errors = entryErrors(['a.example', 'A.Example', ''].map((host) => ({ label: 'x', host })));
+    expect(errors.map((e) => e !== null)).toEqual([false, true, true]);
   });
 
   it('falls back to the defaults when the saved list is damaged', () => {

@@ -12,6 +12,12 @@ const defaults: Entry[] = [
   { label: 'Internet', host: '1.1.1.1' },
 ];
 
+/** A web address is timed with an HTTP request. Any other address is pinged. */
+export const isUrl = (host: string) => /^https?:\/\//i.test(host);
+
+const isValidHost = (host: string) =>
+  isUrl(host) ? !/\s/.test(host) && URL.canParse(host) : /^[\p{L}\p{N}._:%[\]-]+$/u.test(host);
+
 export const isBlank = (entry: Entry) => !entry.label.trim() && !entry.host.trim();
 
 /** One message per entry, or null. Blank entries are ignored. The server validates again. */
@@ -21,7 +27,7 @@ export function entryErrors(entries: readonly Entry[]): (string | null)[] {
     if (isBlank(entry)) return null;
     const host = entry.host.trim();
     if (!host) return 'Enter an address.';
-    if (!/^[\p{L}\p{N}._:%[\]-]+$/u.test(host)) return 'Use an IP address or DNS name, without spaces or http://.';
+    if (!isValidHost(host)) return 'Use an IP address, a DNS name, or a full https:// address.';
     const key = host.toLowerCase();
     if (seen.has(key)) return 'This address is already in the list.';
     seen.add(key);

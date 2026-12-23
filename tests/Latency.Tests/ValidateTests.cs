@@ -4,15 +4,23 @@ public class ValidateTests
     [Arguments("192.168.0.6")]
     [Arguments("::1")]
     [Arguments("game.example.com")]
-    public async Task Accepts_an_address_or_dns_name(string host) =>
+    [Arguments("http://192.168.0.6")]
+    [Arguments("https://example.com:8443/health?full=1")]
+    public async Task Accepts_an_address_dns_name_or_url(string host) =>
         await Assert.That(LatencyRun.Validate([host], 300)).IsNull();
 
     [Test]
     [Arguments("")]
     [Arguments("bad host")]
-    [Arguments("http://example.com")]
+    [Arguments("https://")]
+    [Arguments("ftp://example.com")]
+    [Arguments("example.com/path")]
     public async Task Rejects_a_malformed_host(string host) =>
-        await Assert.That(LatencyRun.Validate([host], 300)).IsEqualTo($"'{host}' is not a valid IP address or DNS name.");
+        await Assert.That(LatencyRun.Validate([host], 300)).IsEqualTo($"'{host}' is not a valid IP address, DNS name, or http(s) URL.");
+
+    [Test]
+    public async Task Accepts_the_same_server_by_ping_and_by_https() =>
+        await Assert.That(LatencyRun.Validate(["example.com", "https://example.com"], 300)).IsNull();
 
     [Test]
     public async Task Rejects_duplicates_without_regard_to_case() =>
