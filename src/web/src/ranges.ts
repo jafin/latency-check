@@ -6,8 +6,8 @@ export interface Range {
 }
 
 export const defaultRanges: readonly Range[] = [
-  { from: 20, to: 50, label: 'Solid gameplay', color: 'var(--good)' },
-  { from: 50, to: 100, label: 'Playable but not rough', color: 'var(--warning)' },
+  { from: 10, to: 50, label: 'Solid gameplay', color: 'var(--good)' },
+  { from: 50, to: 100, label: 'Playable but rough', color: 'var(--warning)' },
   { from: 100, to: 150, label: 'Noticeable delay and rubberbanding', color: 'var(--serious)' },
   { from: 150, to: Infinity, label: 'Give up, boomer', color: 'var(--critical)' },
 ];

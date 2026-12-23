@@ -66,8 +66,8 @@ In the **Overlay** view, select **Performance ranges** to shade these ranges beh
 
 | Latency | Meaning |
 |---|---|
-| 20–50 ms | Solid gameplay |
-| 50–100 ms | Playable but not rough |
+| 10–50 ms | Solid gameplay |
+| 50–100 ms | Playable but rough |
 | 100–150 ms | Noticeable delay and rubberbanding |
 | Over 150 ms | Give up, boomer |
 
