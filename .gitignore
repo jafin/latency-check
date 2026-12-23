@@ -1,6 +1,7 @@
 bin/
 obj/
 wwwroot/
-web/node_modules/
+node_modules/
 *.user
 .vs/
+publish/

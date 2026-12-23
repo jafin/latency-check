@@ -7,10 +7,10 @@ Ping up to 8 hosts at once for 5 minutes, or a duration you choose, and watch th
 You need the .NET 11 SDK, Node.js, and pnpm.
 
 ```sh
-dotnet run
+dotnet run --project src
 ```
 
-Then open <http://localhost:5199>. The first build installs the web packages and builds the React app into `wwwroot/`. Later builds skip that step until a file in `web/` changes.
+Then open <http://localhost:5199>. The first build installs the web packages and builds the React app into `src/wwwroot/`. Later builds skip that step until a file in `src/web/` changes.
 
 To change the length of a run, set **Duration** next to **Start**, from 10 to 3600 seconds. The browser remembers it.
 
@@ -19,13 +19,17 @@ To change the length of a run, set **Duration** next to **Start**, from 10 to 36
 Start the API in one terminal and Vite in another:
 
 ```sh
-dotnet run
-pnpm -C web dev
+dotnet run --project src
+pnpm -C src/web dev
 ```
 
 Then open the URL that Vite prints. Vite forwards `/api` to port 5199.
 
-To run the tests and the type check, use `pnpm -C web test` and `pnpm -C web typecheck`.
+To run the tests and the type check, use `pnpm -C src/web test` and `pnpm -C src/web typecheck`.
+
+## Download a Windows build
+
+The **Package** workflow in GitHub Actions creates a zip file for 64-bit Windows that needs no .NET or Node.js. Open **Actions** > **Package** > **Run workflow**. When the run finishes, download `latency-win-x64` from its page, extract it, and run `Latency.exe`. Then open <http://localhost:5199>.
 
 ## How the app measures
 
