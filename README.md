@@ -1,3 +1,5 @@
+![latency-tracker](docs/logo.png)
+
 # Latency
 
 Ping up to 8 hosts at once for 5 minutes, or a duration you choose, and watch the latency of each one, live.
@@ -15,7 +17,7 @@ You need:
 2. Under **Assets**, select `latency-win-x64.zip` to download it.
 3. Extract the whole zip file to a folder.
 4. Run `Latency.exe` from that folder. A console window opens and stays open while the app runs.
-5. Open <http://localhost:5199> in your browser.
+5. Your browser opens the app. If it does not, open <http://localhost:5199>.
 6. Enter your targets, then select **Start**.
 
 To stop the app, close the console window.
@@ -30,7 +32,7 @@ You need the .NET 11 SDK, Node.js, and pnpm.
 dotnet run --project src
 ```
 
-Then open <http://localhost:5199>. The first build installs the web packages and builds the React app into `src/wwwroot/`. Later builds skip that step until a file in `src/web/` changes.
+Your browser opens <http://localhost:5199>. To prevent that, add `-- --OpenBrowser=false`. The first build installs the web packages and builds the React app into `src/wwwroot/`. Later builds skip that step until a file in `src/web/` changes.
 
 To change the length of a run, set **Duration** next to **Start**, from 10 to 3600 seconds. The browser remembers it.
 
@@ -39,7 +41,7 @@ To change the length of a run, set **Duration** next to **Start**, from 10 to 36
 Start the API in one terminal and Vite in another:
 
 ```sh
-dotnet run --project src
+dotnet run --project src -- --OpenBrowser=false
 pnpm -C src/web dev
 ```
 
