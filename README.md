@@ -4,7 +4,11 @@ Ping up to 8 hosts at once for 5 minutes, or a duration you choose, and watch th
 
 ## Download and run
 
-You need 64-bit Windows and a GitHub account. You do not need to install .NET or Node.js.
+You need:
+
+- 64-bit Windows.
+- The **ASP.NET Core Runtime 11** for Windows x64, from the [.NET 11 download page](https://dotnet.microsoft.com/download/dotnet/11.0). The .NET 11 SDK includes it. The .NET Runtime and .NET Desktop Runtime do not.
+- A GitHub account.
 
 1. Sign in to GitHub. GitHub requires this to download workflow files.
 2. Open the [Package workflow](https://github.com/jafin/latency-check/actions/workflows/package.yml) and select the latest run with a green check mark.
@@ -16,7 +20,7 @@ You need 64-bit Windows and a GitHub account. You do not need to install .NET or
 
 To stop the app, close the console window.
 
-The app is not code-signed, so Windows can show a SmartScreen warning the first time you run it. If the run has no artifact, it has expired, and a maintainer must create a new one.
+The app is not code-signed, so Windows can show a SmartScreen warning the first time you run it. If a message says that you must install or update .NET, install the ASP.NET Core Runtime 11. If the run has no artifact, it has expired, and a maintainer must create a new one.
 
 ## Run from source
 
