@@ -60,6 +60,19 @@ Maintainers can publish a new version. Open **Actions** > [**Release**](https://
 
 [MinVer](https://github.com/adamralph/minver) sets the app version from the latest `v` tag. A build after that tag gets a prerelease version, such as `1.0.1-alpha.0.3`.
 
+## Performance ranges
+
+In the **Overlay** view, select **Performance ranges** to shade these ranges behind the lines:
+
+| Latency | Meaning |
+|---|---|
+| 20–50 ms | Solid gameplay |
+| 50–100 ms | Playable but not rough |
+| 100–150 ms | Noticeable delay and rubberbanding |
+| Over 150 ms | Give up, boomer |
+
+To change the ranges, edit `src/web/src/ranges.ts`.
+
 ## How the app measures
 
 - The server sends one ICMP echo (ping) to every host each second. A slow host does not delay the others.

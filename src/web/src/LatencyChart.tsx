@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { Area, AreaChart, CartesianGrid, type DotItemDotProps, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useEffect, useState } from 'react';
+import { Area, AreaChart, CartesianGrid, type DotItemDotProps, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatClock, formatMs, seriesColor } from './format';
+import { axisTicks, axisTop, loadShowRanges, saveShowRanges, visibleRanges } from './ranges';
 import type { RunData } from './run';
 import { Swatch } from './Swatch';
 
@@ -13,6 +14,11 @@ export function LatencyChart({ data }: { data: RunData }) {
   const [mode, setMode] = useState<Mode>('overlay');
   const { entries, targets, rows, durationSeconds } = data;
   const stacked = mode === 'stacked';
+  const [showRanges, setShowRanges] = useState(loadShowRanges);
+  useEffect(() => saveShowRanges(showRanges), [showRanges]);
+  const highest = rows.flat().reduce<number>((max, rtt) => Math.max(max, rtt ?? 0), 0);
+  // Ranges describe one target, so they mean nothing against the stacked sum.
+  const top = showRanges && !stacked ? axisTop(highest) : null;
   const points = rows.map((rtts, second) => ({
     second,
     ...Object.fromEntries(rtts.map((rtt, i) => [`s${i}`, stacked ? (rtt ?? 0) : rtt])),
@@ -32,18 +38,26 @@ export function LatencyChart({ data }: { data: RunData }) {
     <section className="panel p-4 sm:p-6" aria-label="Latency over time">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-semibold">Latency over time</h2>
-        <div role="group" aria-label="Chart mode" className="flex rounded-lg border border-edge p-0.5 text-sm">
-          {(['overlay', 'stacked'] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={mode === option}
-              onClick={() => setMode(option)}
-              className="cursor-pointer rounded-md px-3 py-1 text-ink-2 aria-pressed:bg-grid aria-pressed:text-ink"
-            >
-              {option === 'overlay' ? 'Overlay' : 'Stacked'}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {!stacked && (
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-2">
+              <input type="checkbox" className="size-4 accent-accent" checked={showRanges} onChange={(e) => setShowRanges(e.target.checked)} />
+              Performance ranges
+            </label>
+          )}
+          <div role="group" aria-label="Chart mode" className="flex rounded-lg border border-edge p-0.5 text-sm">
+            {(['overlay', 'stacked'] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={mode === option}
+                onClick={() => setMode(option)}
+                className="cursor-pointer rounded-md px-3 py-1 text-ink-2 aria-pressed:bg-grid aria-pressed:text-ink"
+              >
+                {option === 'overlay' ? 'Overlay' : 'Stacked'}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
       <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
@@ -79,13 +93,30 @@ export function LatencyChart({ data }: { data: RunData }) {
             />
             <YAxis
               width={yAxisWidth}
-              domain={[0, (max: number) => Math.max(4, Math.ceil(max * 1.1))]}
+              domain={[0, top ?? ((max: number) => Math.max(4, Math.ceil(max * 1.1)))]}
+              ticks={top === null ? undefined : axisTicks(top)}
               allowDecimals={false}
               tickFormatter={(v: number) => `${v} ms`}
               tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
               axisLine={false}
               tickLine={false}
             />
+            {top !== null &&
+              visibleRanges(top).map((range) => {
+                const y2 = Math.min(range.to, top);
+                const fitsLabel = (y2 - range.from) / top > 0.07;
+                return (
+                  <ReferenceArea
+                    key={range.from}
+                    y1={range.from}
+                    y2={y2}
+                    fill={range.color}
+                    fillOpacity={0.12}
+                    zIndex={-50}
+                    label={fitsLabel ? { value: range.label, position: 'insideTopRight', fill: 'var(--ink-2)', fontSize: 12 } : undefined}
+                  />
+                );
+              })}
             <Tooltip
               isAnimationActive={false}
               cursor={{ stroke: 'var(--ink-2)', strokeWidth: 1 }}
