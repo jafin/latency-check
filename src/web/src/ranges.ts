@@ -1,3 +1,4 @@
+/** Latency in ms, from the lower limit up to but not including the upper limit. */
 export interface Range {
   from: number;
   to: number;
@@ -6,23 +7,24 @@ export interface Range {
 }
 
 export const defaultRanges: readonly Range[] = [
-  { from: 10, to: 50, label: 'Solid gameplay', color: 'var(--good)' },
-  { from: 50, to: 100, label: 'Playable but rough', color: 'var(--warning)' },
-  { from: 100, to: 150, label: 'Noticeable delay and rubberbanding', color: 'var(--serious)' },
-  { from: 150, to: Infinity, label: 'Give up, boomer', color: 'var(--critical)' },
+  { from: 0, to: 70, label: 'Excellent', color: 'var(--excellent)' },
+  { from: 70, to: 100, label: 'Good', color: 'var(--good)' },
+  { from: 100, to: 150, label: 'Playable', color: 'var(--playable)' },
+  { from: 150, to: 200, label: 'Rough', color: 'var(--rough)' },
+  { from: 200, to: Infinity, label: 'Bad', color: 'var(--bad)' },
 ];
 
 /** Ends the axis at the top of the range that holds the highest sample, so at least one range is in view. */
 export function axisTop(highest: number, ranges = defaultRanges): number {
-  const top = ranges.find((r) => highest <= r.to)?.to ?? Infinity;
+  const top = ranges.find((r) => highest < r.to)?.to ?? Infinity;
   return Number.isFinite(top) ? top : Math.ceil(highest * 1.1);
 }
 
 export const visibleRanges = (top: number, ranges = defaultRanges) => ranges.filter((r) => r.from < top);
 
-/** Marks the range limits. The open-ended range has no upper limit, so it keeps the chart's own ticks. */
+/** Marks the range limits, unless only one range is in view or the top one is open-ended. The chart then picks its own ticks. */
 export const axisTicks = (top: number, ranges = defaultRanges) =>
-  ranges.some((r) => r.to === top) ? [0, ...visibleRanges(top, ranges).map((r) => r.from), top] : undefined;
+  ranges.slice(1).some((r) => r.to === top) ? [...visibleRanges(top, ranges).map((r) => r.from), top] : undefined;
 
 const storageKey = 'latency.showRanges';
 export const loadShowRanges = () => localStorage.getItem(storageKey) !== 'false';

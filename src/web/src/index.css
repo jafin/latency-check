@@ -10,8 +10,11 @@
   --axis: #474747;
   --edge: rgba(255, 255, 255, 0.1);
   --accent: #257de0;
-  --good: #0aac23;
-  --serious: #f18a59;
+  --excellent: #2edbdb;
+  --good: #5fd37f;
+  --playable: #ecc94b;
+  --rough: #fb8c35;
+  --bad: #f05454;
   --warning: #fbb315;
   --critical: #dc3c3d;
   --series-1: #338ced;
