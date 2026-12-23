@@ -1,4 +1,4 @@
-![latency-tracker](docs/logo.png)
+![latency-check](docs/logo.png)
 
 # Latency
 
