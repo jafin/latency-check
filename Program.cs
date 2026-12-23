@@ -7,14 +7,12 @@ var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-var duration = app.Configuration.GetValue("Latency:DurationSeconds", 300);
-
-app.MapGet("/api/latency", Results<ProblemHttpResult, ServerSentEventsResult<object>> (string[] host, CancellationToken ct) =>
+app.MapGet("/api/latency", Results<ProblemHttpResult, ServerSentEventsResult<object>> (string[] host, CancellationToken ct, int seconds = 300) =>
 {
     var hosts = host.Select(h => h.Trim()).ToArray();
-    return LatencyRun.Validate(hosts) is { } problem
+    return LatencyRun.Validate(hosts, seconds) is { } problem
         ? TypedResults.Problem(problem, statusCode: StatusCodes.Status400BadRequest)
-        : TypedResults.ServerSentEvents(LatencyRun.Stream(hosts, duration, app.Lifetime.ApplicationStopping, ct));
+        : TypedResults.ServerSentEvents(LatencyRun.Stream(hosts, seconds, app.Lifetime.ApplicationStopping, ct));
 });
 
 app.Run();

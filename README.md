@@ -1,6 +1,6 @@
 # Latency
 
-Ping up to 8 hosts at once for 300 seconds and watch the latency of each one, live.
+Ping up to 8 hosts at once for 5 minutes, or a duration you choose, and watch the latency of each one, live.
 
 ## Run the app
 
@@ -12,11 +12,7 @@ dotnet run
 
 Then open <http://localhost:5199>. The first build installs the web packages and builds the React app into `wwwroot/`. Later builds skip that step until a file in `web/` changes.
 
-To do a shorter run, set the duration in seconds:
-
-```sh
-dotnet run -- --Latency:DurationSeconds=10
-```
+To change the length of a run, set **Duration** next to **Start**, from 10 to 3600 seconds. The browser remembers it.
 
 ## Run in dev mode
 
@@ -44,4 +40,4 @@ To run the tests and the type check, use `pnpm -C web test` and `pnpm -C web typ
 - Many game servers and firewalls block ICMP ping. Such a host shows 100% loss even when the game works. Try another host in the same region.
 - ICMP latency is not the same as in-game latency. Games use their own UDP or TCP traffic, and networks can treat ping differently.
 - The app listens on `localhost` only, because it pings any host that you enter. Do not expose it to a network.
-- One browser request is one run. If you reload or close the page, the run stops and its data is gone. The host list stays in the browser.
+- One browser request is one run. If you reload or close the page, the run stops and its data is gone. The host list and duration stay in the browser.

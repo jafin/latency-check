@@ -14,8 +14,10 @@ public static class LatencyRun
 {
     static readonly TimeSpan Timeout = TimeSpan.FromSeconds(1);
 
-    public static string? Validate(string[] hosts)
+    public static string? Validate(string[] hosts, int seconds)
     {
+        if (seconds is < 10 or > 3600)
+            return "Enter a duration from 10 to 3600 seconds.";
         if (hosts.Length is 0 or > 8)
             return "Enter between 1 and 8 hosts.";
         if (hosts.FirstOrDefault(h => Uri.CheckHostName(h) == UriHostNameType.Unknown) is { } invalid)

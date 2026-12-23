@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { entryErrors, parseEntries } from './hosts';
+import { entryErrors, parseDuration, parseEntries } from './hosts';
 import { type Action, reducer, type RunState, streamRun } from './run';
 
 const entries = [{ label: 'Router', host: '192.168.0.6' }];
@@ -20,7 +20,7 @@ function serve(status: number, ...chunks: string[]) {
 async function play() {
   let state: RunState = reducer({ status: 'idle' }, { type: 'begin', entries });
   const dispatch = (action: Action) => void (state = reducer(state, action));
-  await streamRun(['192.168.0.6'], new AbortController().signal, dispatch);
+  await streamRun(['192.168.0.6'], 2, new AbortController().signal, dispatch);
   return state;
 }
 
@@ -47,6 +47,19 @@ describe('a run', () => {
   it('ignores events that arrive after stop', () => {
     const stopped = reducer({ status: 'connecting', entries }, { type: 'stop' });
     expect(reducer(stopped, { type: 'server', event: { type: 'done' } })).toBe(stopped);
+  });
+});
+
+describe('the duration', () => {
+  it('accepts whole seconds from 10 to 3600 only', () => {
+    expect(['10', '3600', ' 300 '].map(parseDuration)).toEqual([10, 3600, 300]);
+    expect(['', '9', '3601', '30.5', '-60', '1e2', 'abc'].map(parseDuration)).toEqual(Array(7).fill(null));
+  });
+
+  it('is sent with the hosts', async () => {
+    serve(200, start, done);
+    await play();
+    expect(fetch).toHaveBeenCalledWith('/api/latency?host=192.168.0.6&seconds=2', expect.anything());
   });
 });
 

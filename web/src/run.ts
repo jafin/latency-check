@@ -83,9 +83,9 @@ async function* readEvents(body: NonNullable<Response['body']>) {
 }
 
 /** Runs one request to its end. It never retries, because a new request is a new run. */
-export async function streamRun(hosts: string[], signal: AbortSignal, dispatch: (action: Action) => void) {
+export async function streamRun(hosts: string[], seconds: number, signal: AbortSignal, dispatch: (action: Action) => void) {
   try {
-    const query = new URLSearchParams(hosts.map((host) => ['host', host]));
+    const query = new URLSearchParams([...hosts.map((host) => ['host', host]), ['seconds', String(seconds)]]);
     const response = await fetch(`/api/latency?${query}`, { signal });
     if (!response.ok || !response.body) {
       const problem = (await response.json().catch(() => null)) as { detail?: string } | null;
@@ -112,11 +112,11 @@ export function useRun() {
 
   return {
     state,
-    start(entries: Entry[]) {
+    start(entries: Entry[], seconds: number) {
       controller.current?.abort();
       controller.current = new AbortController();
       dispatch({ type: 'begin', entries });
-      void streamRun(entries.map((e) => e.host), controller.current.signal, dispatch);
+      void streamRun(entries.map((e) => e.host), seconds, controller.current.signal, dispatch);
     },
     stop() {
       controller.current?.abort();

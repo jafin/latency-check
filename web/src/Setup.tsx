@@ -1,22 +1,25 @@
 import { type KeyboardEvent, useState } from 'react';
-import { type Entry, entryErrors, isBlank, maxEntries } from './hosts';
+import { type Entry, entryErrors, isBlank, maxEntries, parseDuration } from './hosts';
 import { Swatch } from './Swatch';
 
 interface Props {
   entries: Entry[];
   locked: boolean;
+  duration: string;
   onChange: (entries: Entry[]) => void;
-  onStart: (entries: Entry[]) => void;
+  onDurationChange: (duration: string) => void;
+  onStart: (entries: Entry[], seconds: number) => void;
   onStop: () => void;
 }
 
 const input =
   'min-w-0 rounded-lg border border-edge bg-page px-3 py-2 text-sm placeholder:text-ink-2/70 disabled:opacity-60';
 
-export function Setup({ entries, locked, onChange, onStart, onStop }: Props) {
+export function Setup({ entries, locked, duration, onChange, onDurationChange, onStart, onStop }: Props) {
   const [attempted, setAttempted] = useState(false);
   const [focusIndex, setFocusIndex] = useState<number>();
   const errors = entryErrors(entries);
+  const seconds = parseDuration(duration);
   const filled = entries.filter((e) => !isBlank(e));
 
   const add = () => {
@@ -28,10 +31,10 @@ export function Setup({ entries, locked, onChange, onStart, onStop }: Props) {
 
   const submit = () => {
     setAttempted(true);
-    if (filled.length === 0 || errors.some(Boolean)) return;
+    if (filled.length === 0 || errors.some(Boolean) || seconds === null) return;
     setAttempted(false);
     onChange(filled);
-    onStart(filled.map((e) => ({ label: e.label.trim() || e.host.trim(), host: e.host.trim() })));
+    onStart(filled.map((e) => ({ label: e.label.trim() || e.host.trim(), host: e.host.trim() })), seconds);
   };
 
   const onKeyDown = (event: KeyboardEvent, index: number) => {
@@ -43,7 +46,7 @@ export function Setup({ entries, locked, onChange, onStart, onStop }: Props) {
 
   return (
     <form
-      className="panel p-4 sm:p-6"
+      className="mt-6"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -61,7 +64,7 @@ export function Setup({ entries, locked, onChange, onStart, onStop }: Props) {
               <div className="flex items-center gap-2">
                 <Swatch index={i} />
                 <input
-                  className={`${input} w-24 sm:w-48`}
+                  className={`${input} w-24`}
                   aria-label={`Label for target ${i + 1}`}
                   placeholder="Label"
                   value={entry.label}
@@ -107,26 +110,45 @@ export function Setup({ entries, locked, onChange, onStart, onStop }: Props) {
         })}
       </ul>
       {attempted && filled.length === 0 && <p role="alert" className="mt-2 text-sm">Add at least one address.</p>}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-4 space-y-4">
         <button
           type="button"
-          className="cursor-pointer rounded-lg border border-edge px-4 py-2 text-sm hover:bg-grid disabled:cursor-default disabled:opacity-40"
+          className="w-full cursor-pointer rounded-lg border border-edge px-4 py-2 text-sm hover:bg-grid disabled:cursor-default disabled:opacity-40"
           disabled={locked || entries.length >= maxEntries}
           onClick={add}
         >
           Add target
         </button>
+        <label className="flex items-center gap-2 text-sm text-ink-2">
+          Duration
+          <input
+            className={`${input} ml-auto w-20 text-right text-ink tabular-nums`}
+            inputMode="numeric"
+            aria-invalid={seconds === null}
+            aria-describedby={seconds === null ? 'error-duration' : undefined}
+            value={duration}
+            disabled={locked}
+            onChange={(e) => onDurationChange(e.target.value)}
+          />
+          seconds
+        </label>
         {/* Separate keys stop the click on Stop from also submitting the form through a reused button. */}
         {locked ? (
-          <button key="stop" type="button" onClick={onStop} className="cursor-pointer rounded-lg border border-critical px-8 py-2 font-semibold hover:bg-grid">
+          <button key="stop" type="button" onClick={onStop} className="w-full cursor-pointer rounded-lg border border-critical px-8 py-2 font-semibold hover:bg-grid">
             Stop
           </button>
         ) : (
-          <button key="start" type="submit" className="cursor-pointer rounded-lg bg-accent px-8 py-2 font-semibold text-white hover:brightness-110">
+          <button key="start" type="submit" className="w-full cursor-pointer rounded-lg bg-accent px-8 py-2 font-semibold text-white hover:brightness-110">
             Start
           </button>
         )}
       </div>
+      {seconds === null && (
+        <p id="error-duration" className="mt-2 text-sm">
+          <span aria-hidden className="text-critical">● </span>
+          Enter a duration from 10 to 3600 seconds.
+        </p>
+      )}
     </form>
   );
 }

@@ -6,6 +6,7 @@ export interface Entry {
 export const maxEntries = 8;
 
 const storageKey = 'latency.entries';
+const durationKey = 'latency.duration';
 const defaults: Entry[] = [
   { label: 'Router', host: '192.168.0.6' },
   { label: 'Internet', host: '1.1.1.1' },
@@ -39,6 +40,15 @@ export function parseEntries(json: string | null): Entry[] {
   }
   return defaults;
 }
+
+/** Seconds, or null when the text is not a whole number from 10 to 3600. The server validates again. */
+export function parseDuration(text: string): number | null {
+  const seconds = /^\d+$/.test(text.trim()) ? Number(text) : NaN;
+  return seconds >= 10 && seconds <= 3600 ? seconds : null;
+}
+
+export const loadDuration = () => String(parseDuration(localStorage.getItem(durationKey) ?? '') ?? 300);
+export const saveDuration = (text: string) => localStorage.setItem(durationKey, text);
 
 export const loadEntries = () => parseEntries(localStorage.getItem(storageKey));
 export const saveEntries = (entries: Entry[]) => localStorage.setItem(storageKey, JSON.stringify(entries));
