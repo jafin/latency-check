@@ -2,7 +2,7 @@
 
 # Latency
 
-Ping up to 8 hosts or time requests to web servers at once for 5 minutes, or a duration you choose, and watch the latency of each one, live.
+Ping hosts or time requests to web servers and watch the latency of each one, live.
 
 ![The app during a run, with targets in the sidebar, a latency chart, a card for each target, and a statistics table](docs/screenshot.jpg)
 
